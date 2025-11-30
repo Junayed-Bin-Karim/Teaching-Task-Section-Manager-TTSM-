@@ -1,0 +1,2175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teaching Task & Section Manager</title>
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --secondary-color: #2c3e50;
+            --success-color: #2ecc71;
+            --warning-color: #f39c12;
+            --danger-color: #e74c3c;
+            --light-color: #ecf0f1;
+            --dark-color: #34495e;
+            --text-color: #333;
+            --bg-color: #f9f9f9;
+            --card-bg: #fff;
+            --shadow: 0 2px 5px rgba(0,0,0,0.1);
+            --border-radius: 8px;
+        }
+
+        .dark-mode {
+            --primary-color: #2980b9;
+            --secondary-color: #34495e;
+            --light-color: #2c3e50;
+            --dark-color: #ecf0f1;
+            --text-color: #ecf0f1;
+            --bg-color: #1a1a1a;
+            --card-bg: #2c3e50;
+            --shadow: 0 2px 5px rgba(0,0,0,0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: all 0.3s ease;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 250px;
+            background-color: var(--secondary-color);
+            color: white;
+            padding: 20px 0;
+            transition: all 0.3s ease;
+        }
+
+        .logo {
+            text-align: center;
+            padding: 0 20px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 20px;
+        }
+
+        .logo h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .nav-menu {
+            list-style: none;
+        }
+
+        .nav-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+        }
+
+        .nav-item:hover {
+            background-color: rgba(255,255,255,0.1);
+        }
+
+        .nav-item.active {
+            background-color: var(--primary-color);
+        }
+
+        .nav-item i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Main Content Styles */
+        .main-content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+        }
+
+        .page-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-secondary {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+
+        .btn-success {
+            background-color: var(--success-color);
+            color: white;
+        }
+
+        .btn-warning {
+            background-color: var(--warning-color);
+            color: white;
+        }
+
+        .btn-danger {
+            background-color: var(--danger-color);
+            color: white;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 0.85rem;
+        }
+
+        /* Card Styles */
+        .card {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        /* Grid Layout */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        /* Table Styles */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+        }
+
+        th {
+            background-color: rgba(0,0,0,0.05);
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background-color: rgba(0,0,0,0.02);
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            background-color: var(--card-bg);
+            color: var(--text-color);
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+        }
+
+        .modal-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-color);
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(0,0,0,0.1);
+        }
+
+        /* Status Indicators */
+        .status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .status-pending {
+            background-color: var(--warning-color);
+            color: white;
+        }
+
+        .status-completed {
+            background-color: var(--success-color);
+            color: white;
+        }
+
+        .status-overdue {
+            background-color: var(--danger-color);
+            color: white;
+        }
+
+        /* Dashboard Stats */
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 15px;
+            text-align: center;
+            box-shadow: var(--shadow);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #777;
+        }
+
+        /* Attendance Styles */
+        .attendance-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .attendance-item {
+            padding: 10px;
+            border-radius: var(--border-radius);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .attendance-present {
+            background-color: rgba(46, 204, 113, 0.2);
+            border: 1px solid var(--success-color);
+        }
+
+        .attendance-absent {
+            background-color: rgba(231, 76, 60, 0.2);
+            border: 1px solid var(--danger-color);
+        }
+
+        .attendance-item:hover {
+            transform: scale(1.05);
+        }
+
+        /* Presentation Styles */
+        .presentation-list {
+            list-style: none;
+        }
+
+        .presentation-item {
+            padding: 15px;
+            border-radius: var(--border-radius);
+            margin-bottom: 10px;
+            background-color: var(--card-bg);
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Utility Classes */
+        .text-center {
+            text-align: center;
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        .mb-0 {
+            margin-bottom: 0;
+        }
+
+        .mt-20 {
+            margin-top: 20px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Responsive Styles */
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                height: auto;
+            }
+            
+            .nav-menu {
+                display: flex;
+                overflow-x: auto;
+            }
+            
+            .nav-item {
+                white-space: nowrap;
+            }
+            
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* Theme Toggle */
+        .theme-toggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: var(--primary-color);
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            z-index: 100;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar Navigation -->
+        <div class="sidebar">
+            <div class="logo">
+                <h1>TTSM</h1>
+                <p>Teaching Task & Section Manager</p>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item active" data-page="dashboard">
+                    <i></i> Dashboard
+                </li>
+                <li class="nav-item" data-page="sections">
+                    <i></i> Sections
+                </li>
+                <li class="nav-item" data-page="attendance">
+                    <i></i> Attendance
+                </li>
+                <li class="nav-item" data-page="tasks">
+                    <i></i> Tasks
+                </li>
+                <li class="nav-item" data-page="presentations">
+                    <i></i> Presentations
+                </li>
+                <li class="nav-item" data-page="settings">
+                    <i></i> Settings
+                </li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Dashboard Page -->
+            <div id="dashboard-page" class="page">
+                <div class="header">
+                    <h1 class="page-title">Dashboard</h1>
+                    <div class="header-actions">
+                        <button class="btn btn-primary" id="add-quick-note">
+                            <i>📝</i> Quick Note
+                        </button>
+                    </div>
+                </div>
+
+                <div class="stats-container">
+                    <div class="stat-card">
+                        <div class="stat-label">Total Sections</div>
+                        <div class="stat-value" id="total-sections">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Today's Classes</div>
+                        <div class="stat-value" id="today-classes">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Pending Tasks</div>
+                        <div class="stat-value" id="pending-tasks">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Upcoming Presentations</div>
+                        <div class="stat-value" id="upcoming-presentations">0</div>
+                    </div>
+                </div>
+
+                <div class="grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Today's Classes</h2>
+                        </div>
+                        <div id="today-classes-list">
+                            <!-- Today's classes will be populated here -->
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Upcoming Deadlines</h2>
+                        </div>
+                        <div id="upcoming-deadlines">
+                            <!-- Upcoming deadlines will be populated here -->
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Quick Notes</h2>
+                        </div>
+                        <div class="form-group">
+                            <textarea id="quick-notes" placeholder="Add your quick notes here..."></textarea>
+                        </div>
+                        <button class="btn btn-primary" id="save-quick-notes">Save Notes</button>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Recent Activity</h2>
+                        </div>
+                        <div id="recent-activity">
+                            <!-- Recent activity will be populated here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sections Page -->
+            <div id="sections-page" class="page hidden">
+                <div class="header">
+                    <h1 class="page-title">Section Management</h1>
+                    <div class="header-actions">
+                        <button class="btn btn-primary" id="add-section-btn">
+                            <i>➕</i> Add Section
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">All Sections</h2>
+                    </div>
+                    <div id="sections-list">
+                        <!-- Sections will be populated here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Attendance Page -->
+            <div id="attendance-page" class="page hidden">
+                <div class="header">
+                    <h1 class="page-title">Attendance Tracking</h1>
+                    <div class="header-actions">
+                        <button class="btn btn-primary" id="mark-attendance-btn">
+                            <i>✅</i> Mark Attendance
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Attendance Summary</h2>
+                    </div>
+                    <div id="attendance-summary">
+                        <!-- Attendance summary will be populated here -->
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Attendance History</h2>
+                    </div>
+                    <div id="attendance-history">
+                        <!-- Attendance history will be populated here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tasks Page -->
+            <div id="tasks-page" class="page hidden">
+                <div class="header">
+                    <h1 class="page-title">Task Management</h1>
+                    <div class="header-actions">
+                        <button class="btn btn-primary" id="add-task-btn">
+                            <i>➕</i> Add Task
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">All Tasks</h2>
+                        <div>
+                            <select id="task-filter">
+                                <option value="all">All Tasks</option>
+                                <option value="quiz">Quizzes</option>
+                                <option value="assignment">Assignments</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div id="tasks-list">
+                        <!-- Tasks will be populated here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Presentations Page -->
+            <div id="presentations-page" class="page hidden">
+                <div class="header">
+                    <h1 class="page-title">Presentation Management</h1>
+                    <div class="header-actions">
+                        <button class="btn btn-primary" id="add-presentation-btn">
+                            <i>➕</i> Add Presentation
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Presentation Schedule</h2>
+                    </div>
+                    <div id="presentations-list">
+                        <!-- Presentations will be populated here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Page -->
+            <div id="settings-page" class="page hidden">
+                <div class="header">
+                    <h1 class="page-title">Settings</h1>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Data Management</h2>
+                    </div>
+                    <div class="form-group">
+                        <button class="btn btn-warning" id="export-data-btn">
+                            <i>📤</i> Export Data as JSON
+                        </button>
+                    </div>
+                    <div class="form-group">
+                        <button class="btn btn-danger" id="clear-data-btn">
+                            <i>🗑️</i> Clear All Data
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Appearance</h2>
+                    </div>
+                    <div class="form-group">
+                        <label for="theme-select">Theme</label>
+                        <select id="theme-select">
+                            <option value="light">Light Mode</option>
+                            <option value="dark">Dark Mode</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Theme Toggle Button -->
+    <div class="theme-toggle" id="theme-toggle">
+        <i>🌙</i>
+    </div>
+
+    <!-- Add Section Modal -->
+    <div id="section-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="section-modal-title">Add Section</h2>
+                <button class="close-btn">&times;</button>
+            </div>
+            <form id="section-form">
+                <input type="hidden" id="section-id">
+                <div class="form-group">
+                    <label for="section-name">Section Name</label>
+                    <input type="text" id="section-name" required>
+                </div>
+                <div class="form-group">
+                    <label for="course-title">Course Title</label>
+                    <input type="text" id="course-title" required>
+                </div>
+                <div class="form-group">
+                    <label for="class-schedule">Class Schedule</label>
+                    <input type="text" id="class-schedule" placeholder="e.g., Mon, Wed, Fri 10:00-11:00" required>
+                </div>
+                <div class="form-group">
+                    <label for="student-count">Student Count</label>
+                    <input type="number" id="student-count" min="1" required>
+                </div>
+                <div class="form-group">
+                    <label for="section-notes">Notes</label>
+                    <textarea id="section-notes"></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary close-modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Section</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Task Modal -->
+    <div id="task-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="task-modal-title">Add Task</h2>
+                <button class="close-btn">&times;</button>
+            </div>
+            <form id="task-form">
+                <input type="hidden" id="task-id">
+                <div class="form-group">
+                    <label for="task-type">Task Type</label>
+                    <select id="task-type" required>
+                        <option value="">Select Type</option>
+                        <option value="quiz">Quiz</option>
+                        <option value="assignment">Assignment</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="task-title">Title</label>
+                    <input type="text" id="task-title" required>
+                </div>
+                <div class="form-group">
+                    <label for="task-description">Description</label>
+                    <textarea id="task-description"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="task-deadline">Deadline</label>
+                    <input type="date" id="task-deadline" required>
+                </div>
+                <div class="form-group">
+                    <label for="task-section">Section</label>
+                    <select id="task-section" required>
+                        <!-- Sections will be populated here -->
+                    </select>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary close-modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Task</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Presentation Modal -->
+    <div id="presentation-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="presentation-modal-title">Add Presentation</h2>
+                <button class="close-btn">&times;</button>
+            </div>
+            <form id="presentation-form">
+                <input type="hidden" id="presentation-id">
+                <div class="form-group">
+                    <label for="presentation-title">Title</label>
+                    <input type="text" id="presentation-title" required>
+                </div>
+                <div class="form-group">
+                    <label for="presentation-section">Section</label>
+                    <select id="presentation-section" required>
+                        <!-- Sections will be populated here -->
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="presentation-date">Date</label>
+                    <input type="date" id="presentation-date" required>
+                </div>
+                <div class="form-group">
+                    <label for="presentation-students">Students (comma separated)</label>
+                    <textarea id="presentation-students" placeholder="e.g., John Doe, Jane Smith, Bob Johnson"></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary close-modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Presentation</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Mark Attendance Modal -->
+    <div id="attendance-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Mark Attendance</h2>
+                <button class="close-btn">&times;</button>
+            </div>
+            <form id="attendance-form">
+                <div class="form-group">
+                    <label for="attendance-section">Section</label>
+                    <select id="attendance-section" required>
+                        <!-- Sections will be populated here -->
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="attendance-date">Date</label>
+                    <input type="date" id="attendance-date" required>
+                </div>
+                <div class="form-group">
+                    <label>Mark Attendance</label>
+                    <div id="attendance-students">
+                        <!-- Students will be populated here -->
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary close-modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Attendance</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Data Storage and Management
+        const Storage = {
+            // Initialize data structure if not exists
+            init() {
+                if (!localStorage.getItem('ttsm_data')) {
+                    const initialData = {
+                        sections: [],
+                        tasks: [],
+                        presentations: [],
+                        attendance: [],
+                        quickNotes: '',
+                        settings: {
+                            theme: 'light'
+                        }
+                    };
+                    this.saveData(initialData);
+                }
+            },
+
+            // Get all data
+            getData() {
+                return JSON.parse(localStorage.getItem('ttsm_data')) || {};
+            },
+
+            // Save all data
+            saveData(data) {
+                localStorage.setItem('ttsm_data', JSON.stringify(data));
+            },
+
+            // Get specific data by key
+            get(key) {
+                const data = this.getData();
+                return data[key] || null;
+            },
+
+            // Set specific data by key
+            set(key, value) {
+                const data = this.getData();
+                data[key] = value;
+                this.saveData(data);
+            },
+
+            // Add item to a collection
+            add(collection, item) {
+                const data = this.getData();
+                if (!data[collection]) data[collection] = [];
+                data[collection].push({
+                    id: Date.now().toString(),
+                    ...item
+                });
+                this.saveData(data);
+            },
+
+            // Update item in a collection
+            update(collection, id, updates) {
+                const data = this.getData();
+                if (data[collection]) {
+                    const index = data[collection].findIndex(item => item.id === id);
+                    if (index !== -1) {
+                        data[collection][index] = { ...data[collection][index], ...updates };
+                        this.saveData(data);
+                        return true;
+                    }
+                }
+                return false;
+            },
+
+            // Delete item from a collection
+            delete(collection, id) {
+                const data = this.getData();
+                if (data[collection]) {
+                    data[collection] = data[collection].filter(item => item.id !== id);
+                    this.saveData(data);
+                    return true;
+                }
+                return false;
+            },
+
+            // Clear all data
+            clearAll() {
+                localStorage.removeItem('ttsm_data');
+                this.init();
+            }
+        };
+
+        // Section Management
+        const SectionManager = {
+            // Get all sections
+            getAll() {
+                return Storage.get('sections') || [];
+            },
+
+            // Get section by ID
+            getById(id) {
+                const sections = this.getAll();
+                return sections.find(section => section.id === id);
+            },
+
+            // Add new section
+            add(sectionData) {
+                Storage.add('sections', sectionData);
+            },
+
+            // Update section
+            update(id, updates) {
+                return Storage.update('sections', id, updates);
+            },
+
+            // Delete section
+            delete(id) {
+                return Storage.delete('sections', id);
+            },
+
+            // Render sections list
+            renderSections() {
+                const sections = this.getAll();
+                const container = document.getElementById('sections-list');
+                
+                if (sections.length === 0) {
+                    container.innerHTML = '<p class="text-center">No sections added yet.</p>';
+                    return;
+                }
+
+                let html = '<table><thead><tr><th>Section Name</th><th>Course Title</th><th>Schedule</th><th>Students</th><th>Actions</th></tr></thead><tbody>';
+                
+                sections.forEach(section => {
+                    html += `
+                        <tr>
+                            <td>${section.name}</td>
+                            <td>${section.courseTitle}</td>
+                            <td>${section.schedule}</td>
+                            <td>${section.studentCount}</td>
+                            <td>
+                                <button class="btn btn-sm btn-primary edit-section" data-id="${section.id}">Edit</button>
+                                <button class="btn btn-sm btn-danger delete-section" data-id="${section.id}">Delete</button>
+                            </td>
+                        </tr>
+                    `;
+                });
+                
+                html += '</tbody></table>';
+                container.innerHTML = html;
+
+                // Add event listeners for edit and delete buttons
+                document.querySelectorAll('.edit-section').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        const id = e.target.getAttribute('data-id');
+                        this.openEditModal(id);
+                    });
+                });
+
+                document.querySelectorAll('.delete-section').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        const id = e.target.getAttribute('data-id');
+                        if (confirm('Are you sure you want to delete this section?')) {
+                            this.delete(id);
+                            this.renderSections();
+                            Dashboard.updateStats();
+                        }
+                    });
+                });
+            },
+
+            // Open section modal for adding/editing
+            openModal(mode = 'add', sectionId = null) {
+                const modal = document.getElementById('section-modal');
+                const title = document.getElementById('section-modal-title');
+                const form = document.getElementById('section-form');
+                
+                if (mode === 'add') {
+                    title.textContent = 'Add Section';
+                    form.reset();
+                    document.getElementById('section-id').value = '';
+                } else if (mode === 'edit') {
+                    title.textContent = 'Edit Section';
+                    const section = this.getById(sectionId);
+                    if (section) {
+                        document.getElementById('section-id').value = section.id;
+                        document.getElementById('section-name').value = section.name;
+                        document.getElementById('course-title').value = section.courseTitle;
+                        document.getElementById('class-schedule').value = section.schedule;
+                        document.getElementById('student-count').value = section.studentCount;
+                        document.getElementById('section-notes').value = section.notes || '';
+                    }
+                }
+                
+                modal.style.display = 'flex';
+            },
+
+            // Open edit modal
+            openEditModal(id) {
+                this.openModal('edit', id);
+            },
+
+            // Handle form submission
+            handleFormSubmit(e) {
+                e.preventDefault();
+                
+                const id = document.getElementById('section-id').value;
+                const sectionData = {
+                    name: document.getElementById('section-name').value,
+                    courseTitle: document.getElementById('course-title').value,
+                    schedule: document.getElementById('class-schedule').value,
+                    studentCount: parseInt(document.getElementById('student-count').value),
+                    notes: document.getElementById('section-notes').value
+                };
+
+                if (id) {
+                    // Update existing section
+                    this.update(id, sectionData);
+                } else {
+                    // Add new section
+                    this.add(sectionData);
+                }
+
+                this.renderSections();
+                Dashboard.updateStats();
+                this.closeModal();
+            },
+
+            // Close modal
+            closeModal() {
+                document.getElementById('section-modal').style.display = 'none';
+            }
+        };
+
+        // Task Management
+        const TaskManager = {
+            // Get all tasks
+            getAll() {
+                return Storage.get('tasks') || [];
+            },
+
+            // Get task by ID
+            getById(id) {
+                const tasks = this.getAll();
+                return tasks.find(task => task.id === id);
+            },
+
+            // Add new task
+            add(taskData) {
+                Storage.add('tasks', taskData);
+            },
+
+            // Update task
+            update(id, updates) {
+                return Storage.update('tasks', id, updates);
+            },
+
+            // Delete task
+            delete(id) {
+                return Storage.delete('tasks', id);
+            },
+
+            // Render tasks list
+            renderTasks(filter = 'all') {
+                const tasks = this.getAll();
+                const container = document.getElementById('tasks-list');
+                
+                // Filter tasks if needed
+                let filteredTasks = tasks;
+                if (filter !== 'all') {
+                    filteredTasks = tasks.filter(task => task.type === filter);
+                }
+                
+                if (filteredTasks.length === 0) {
+                    container.innerHTML = '<p class="text-center">No tasks found.</p>';
+                    return;
+                }
+
+                let html = '<table><thead><tr><th>Type</th><th>Title</th><th>Section</th><th>Deadline</th><th>Status</th><th>Actions</th></tr></thead><tbody>';
+                
+                filteredTasks.forEach(task => {
+                    const deadline = new Date(task.deadline);
+                    const today = new Date();
+                    today.setHours(0, 0, 0, 0);
+                    
+                    let status = 'pending';
+                    let statusClass = 'status-pending';
+                    
+                    if (task.completed) {
+                        status = 'completed';
+                        statusClass = 'status-completed';
+                    } else if (deadline < today) {
+                        status = 'overdue';
+                        statusClass = 'status-overdue';
+                    }
+                    
+                    html += `
+                        <tr>
+                            <td>${task.type === 'quiz' ? 'Quiz' : 'Assignment'}</td>
+                            <td>${task.title}</td>
+                            <td>${task.section}</td>
+                            <td>${new Date(task.deadline).toLocaleDateString()}</td>
+                            <td><span class="status ${statusClass}">${status}</span></td>
+                            <td>
+                                <button class="btn btn-sm btn-primary edit-task" data-id="${task.id}">Edit</button>
+                                <button class="btn btn-sm btn-danger delete-task" data-id="${task.id}">Delete</button>
+                                ${!task.completed ? `<button class="btn btn-sm btn-success complete-task" data-id="${task.id}">Complete</button>` : ''}
+                            </td>
+                        </tr>
+                    `;
+                });
+                
+                html += '</tbody></table>';
+                container.innerHTML = html;
+
+                // Add event listeners
+                document.querySelectorAll('.edit-task').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        const id = e.target.getAttribute('data-id');
+                        this.openEditModal(id);
+                    });
+                });
+
+                document.querySelectorAll('.delete-task').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        const id = e.target.getAttribute('data-id');
+                        if (confirm('Are you sure you want to delete this task?')) {
+                            this.delete(id);
+                            this.renderTasks(document.getElementById('task-filter').value);
+                            Dashboard.updateStats();
+                        }
+                    });
+                });
+
+                document.querySelectorAll('.complete-task').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        const id = e.target.getAttribute('data-id');
+                        this.update(id, { completed: true });
+                        this.renderTasks(document.getElementById('task-filter').value);
+                        Dashboard.updateStats();
+                    });
+                });
+            },
+
+            // Open task modal for adding/editing
+            openModal(mode = 'add', taskId = null) {
+                const modal = document.getElementById('task-modal');
+                const title = document.getElementById('task-modal-title');
+                const form = document.getElementById('task-form');
+                const sectionSelect = document.getElementById('task-section');
+                
+                // Populate sections dropdown
+                const sections = SectionManager.getAll();
+                sectionSelect.innerHTML = '<option value="">Select Section</option>';
+                sections.forEach(section => {
+                    sectionSelect.innerHTML += `<option value="${section.name}">${section.name}</option>`;
+                });
+                
+                if (mode === 'add') {
+                    title.textContent = 'Add Task';
+                    form.reset();
+                    document.getElementById('task-id').value = '';
+                } else if (mode === 'edit') {
+                    title.textContent = 'Edit Task';
+                    const task = this.getById(taskId);
+                    if (task) {
+                        document.getElementById('task-id').value = task.id;
+                        document.getElementById('task-type').value = task.type;
+                        document.getElementById('task-title').value = task.title;
+                        document.getElementById('task-description').value = task.description || '';
+                        document.getElementById('task-deadline').value = task.deadline;
+                        document.getElementById('task-section').value = task.section;
+                    }
+                }
+                
+                modal.style.display = 'flex';
+            },
+
+            // Open edit modal
+            openEditModal(id) {
+                this.openModal('edit', id);
+            },
+
+            // Handle form submission
+            handleFormSubmit(e) {
+                e.preventDefault();
+                
+                const id = document.getElementById('task-id').value;
+                const taskData = {
+                    type: document.getElementById('task-type').value,
+                    title: document.getElementById('task-title').value,
+                    description: document.getElementById('task-description').value,
+                    deadline: document.getElementById('task-deadline').value,
+                    section: document.getElementById('task-section').value,
+                    completed: false
+                };
+
+                if (id) {
+                    // Update existing task
+                    this.update(id, taskData);
+                } else {
+                    // Add new task
+                    this.add(taskData);
+                }
+
+                this.renderTasks(document.getElementById('task-filter').value);
+                Dashboard.updateStats();
+                this.closeModal();
+            },
+
+            // Close modal
+            closeModal() {
+                document.getElementById('task-modal').style.display = 'none';
+            }
+        };
+
+        // Presentation Management
+        const PresentationManager = {
+            // Get all presentations
+            getAll() {
+                return Storage.get('presentations') || [];
+            },
+
+            // Get presentation by ID
+            getById(id) {
+                const presentations = this.getAll();
+                return presentations.find(presentation => presentation.id === id);
+            },
+
+            // Add new presentation
+            add(presentationData) {
+                // Convert comma-separated students to array
+                if (presentationData.students && typeof presentationData.students === 'string') {
+                    presentationData.students = presentationData.students.split(',').map(s => s.trim());
+                }
+                
+                // Initialize presentation order if not provided
+                if (!presentationData.presentationOrder) {
+                    presentationData.presentationOrder = [...presentationData.students];
+                    presentationData.completedPresentations = [];
+                }
+                
+                Storage.add('presentations', presentationData);
+            },
+
+            // Update presentation
+            update(id, updates) {
+                return Storage.update('presentations', id, updates);
+            },
+
+            // Delete presentation
+            delete(id) {
+                return Storage.delete('presentations', id);
+            },
+
+            // Render presentations list
+            renderPresentations() {
+                const presentations = this.getAll();
+                const container = document.getElementById('presentations-list');
+                
+                if (presentations.length === 0) {
+                    container.innerHTML = '<p class="text-center">No presentations scheduled yet.</p>';
+                    return;
+                }
+
+                let html = '';
+                
+                presentations.forEach(presentation => {
+                    const totalStudents = presentation.students.length;
+                    const completedCount = presentation.completedPresentations ? presentation.completedPresentations.length : 0;
+                    const pendingCount = totalStudents - completedCount;
+                    const progress = totalStudents > 0 ? Math.round((completedCount / totalStudents) * 100) : 0;
+                    
+                    html += `
+                        <div class="presentation-item">
+                            <div>
+                                <h3>${presentation.title}</h3>
+                                <p>Section: ${presentation.section} | Date: ${new Date(presentation.date).toLocaleDateString()}</p>
+                                <p>Progress: ${completedCount}/${totalStudents} completed (${progress}%)</p>
+                            </div>
+                            <div>
+                                <button class="btn btn-sm btn-primary view-presentation" data-id="${presentation.id}">View</button>
+                                <button class="btn btn-sm btn-danger delete-presentation" data-id="${presentation.id}">Delete</button>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                container.innerHTML = html;
+
+                // Add event listeners
+                document.querySelectorAll('.view-presentation').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        const id = e.target.getAttribute('data-id');
+                        this.openViewModal(id);
+                    });
+                });
+
+                document.querySelectorAll('.delete-presentation').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        const id = e.target.getAttribute('data-id');
+                        if (confirm('Are you sure you want to delete this presentation?')) {
+                            this.delete(id);
+                            this.renderPresentations();
+                            Dashboard.updateStats();
+                        }
+                    });
+                });
+            },
+
+            // Open presentation modal for adding/editing
+            openModal(mode = 'add', presentationId = null) {
+                const modal = document.getElementById('presentation-modal');
+                const title = document.getElementById('presentation-modal-title');
+                const form = document.getElementById('presentation-form');
+                const sectionSelect = document.getElementById('presentation-section');
+                
+                // Populate sections dropdown
+                const sections = SectionManager.getAll();
+                sectionSelect.innerHTML = '<option value="">Select Section</option>';
+                sections.forEach(section => {
+                    sectionSelect.innerHTML += `<option value="${section.name}">${section.name}</option>`;
+                });
+                
+                if (mode === 'add') {
+                    title.textContent = 'Add Presentation';
+                    form.reset();
+                    document.getElementById('presentation-id').value = '';
+                } else if (mode === 'edit') {
+                    title.textContent = 'Edit Presentation';
+                    const presentation = this.getById(presentationId);
+                    if (presentation) {
+                        document.getElementById('presentation-id').value = presentation.id;
+                        document.getElementById('presentation-title').value = presentation.title;
+                        document.getElementById('presentation-section').value = presentation.section;
+                        document.getElementById('presentation-date').value = presentation.date;
+                        document.getElementById('presentation-students').value = presentation.students.join(', ');
+                    }
+                }
+                
+                modal.style.display = 'flex';
+            },
+
+            // Open view modal for a presentation
+            openViewModal(id) {
+                const presentation = this.getById(id);
+                if (!presentation) return;
+                
+                // Create a custom modal for viewing presentation details
+                const modal = document.createElement('div');
+                modal.className = 'modal';
+                modal.style.display = 'flex';
+                
+                const totalStudents = presentation.students.length;
+                const completedCount = presentation.completedPresentations ? presentation.completedPresentations.length : 0;
+                const pendingCount = totalStudents - completedCount;
+                
+                modal.innerHTML = `
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h2 class="modal-title">${presentation.title}</h2>
+                            <button class="close-btn">&times;</button>
+                        </div>
+                        <div class="form-group">
+                            <p><strong>Section:</strong> ${presentation.section}</p>
+                            <p><strong>Date:</strong> ${new Date(presentation.date).toLocaleDateString()}</p>
+                            <p><strong>Progress:</strong> ${completedCount}/${totalStudents} completed</p>
+                        </div>
+                        <div class="form-group">
+                            <h3>Presentation Order</h3>
+                            <div id="presentation-order">
+                                ${presentation.students.map((student, index) => {
+                                    const isCompleted = presentation.completedPresentations && 
+                                                        presentation.completedPresentations.includes(student);
+                                    return `
+                                        <div class="presentation-item ${isCompleted ? 'attendance-present' : ''}" 
+                                             style="margin-bottom: 5px; padding: 8px; border-radius: 4px;">
+                                            <span>${index + 1}. ${student}</span>
+                                            ${!isCompleted ? 
+                                                `<button class="btn btn-sm btn-success mark-completed" data-student="${student}" data-id="${presentation.id}" style="float: right;">Mark Completed</button>` :
+                                                `<span class="status status-completed" style="float: right;">Completed</span>`
+                                            }
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary close-custom-modal">Close</button>
+                        </div>
+                    </div>
+                `;
+                
+                document.body.appendChild(modal);
+                
+                // Add event listeners
+                modal.querySelector('.close-btn').addEventListener('click', () => {
+                    document.body.removeChild(modal);
+                });
+                
+                modal.querySelector('.close-custom-modal').addEventListener('click', () => {
+                    document.body.removeChild(modal);
+                });
+                
+                // Add event listeners for mark completed buttons
+                modal.querySelectorAll('.mark-completed').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        const student = e.target.getAttribute('data-student');
+                        const presentationId = e.target.getAttribute('data-id');
+                        this.markPresentationCompleted(presentationId, student);
+                        document.body.removeChild(modal);
+                        this.openViewModal(presentationId);
+                    });
+                });
+            },
+
+            // Mark a presentation as completed for a student
+            markPresentationCompleted(presentationId, student) {
+                const presentation = this.getById(presentationId);
+                if (!presentation) return;
+                
+                if (!presentation.completedPresentations) {
+                    presentation.completedPresentations = [];
+                }
+                
+                if (!presentation.completedPresentations.includes(student)) {
+                    presentation.completedPresentations.push(student);
+                    this.update(presentationId, {
+                        completedPresentations: presentation.completedPresentations
+                    });
+                }
+            },
+
+            // Handle form submission
+            handleFormSubmit(e) {
+                e.preventDefault();
+                
+                const id = document.getElementById('presentation-id').value;
+                const presentationData = {
+                    title: document.getElementById('presentation-title').value,
+                    section: document.getElementById('presentation-section').value,
+                    date: document.getElementById('presentation-date').value,
+                    students: document.getElementById('presentation-students').value
+                };
+
+                if (id) {
+                    // Update existing presentation
+                    this.update(id, presentationData);
+                } else {
+                    // Add new presentation
+                    this.add(presentationData);
+                }
+
+                this.renderPresentations();
+                Dashboard.updateStats();
+                this.closeModal();
+            },
+
+            // Close modal
+            closeModal() {
+                document.getElementById('presentation-modal').style.display = 'none';
+            }
+        };
+
+        // Attendance Management
+        const AttendanceManager = {
+            // Get all attendance records
+            getAll() {
+                return Storage.get('attendance') || [];
+            },
+
+            // Get attendance by section and date
+            getBySectionAndDate(section, date) {
+                const attendance = this.getAll();
+                return attendance.find(record => 
+                    record.section === section && record.date === date
+                );
+            },
+
+            // Add or update attendance
+            save(attendanceData) {
+                const existing = this.getBySectionAndDate(attendanceData.section, attendanceData.date);
+                
+                if (existing) {
+                    // Update existing record
+                    return Storage.update('attendance', existing.id, attendanceData);
+                } else {
+                    // Add new record
+                    Storage.add('attendance', attendanceData);
+                    return true;
+                }
+            },
+
+            // Render attendance summary
+            renderSummary() {
+                const attendance = this.getAll();
+                const container = document.getElementById('attendance-summary');
+                
+                if (attendance.length === 0) {
+                    container.innerHTML = '<p class="text-center">No attendance records yet.</p>';
+                    return;
+                }
+
+                // Group by section
+                const sectionStats = {};
+                
+                attendance.forEach(record => {
+                    if (!sectionStats[record.section]) {
+                        sectionStats[record.section] = {
+                            total: 0,
+                            present: 0
+                        };
+                    }
+                    
+                    sectionStats[record.section].total += record.students.length;
+                    sectionStats[record.section].present += record.students.filter(s => s.present).length;
+                });
+                
+                let html = '<table><thead><tr><th>Section</th><th>Total Records</th><th>Attendance Rate</th></tr></thead><tbody>';
+                
+                Object.keys(sectionStats).forEach(section => {
+                    const stats = sectionStats[section];
+                    const rate = stats.total > 0 ? Math.round((stats.present / stats.total) * 100) : 0;
+                    
+                    html += `
+                        <tr>
+                            <td>${section}</td>
+                            <td>${stats.total} students</td>
+                            <td>${rate}%</td>
+                        </tr>
+                    `;
+                });
+                
+                html += '</tbody></table>';
+                container.innerHTML = html;
+            },
+
+            // Render attendance history
+            renderHistory() {
+                const attendance = this.getAll();
+                const container = document.getElementById('attendance-history');
+                
+                if (attendance.length === 0) {
+                    container.innerHTML = '<p class="text-center">No attendance history yet.</p>';
+                    return;
+                }
+
+                let html = '<table><thead><tr><th>Date</th><th>Section</th><th>Present</th><th>Absent</th><th>Actions</th></tr></thead><tbody>';
+                
+                attendance.forEach(record => {
+                    const presentCount = record.students.filter(s => s.present).length;
+                    const absentCount = record.students.length - presentCount;
+                    
+                    html += `
+                        <tr>
+                            <td>${new Date(record.date).toLocaleDateString()}</td>
+                            <td>${record.section}</td>
+                            <td>${presentCount}</td>
+                            <td>${absentCount}</td>
+                            <td>
+                                <button class="btn btn-sm btn-primary view-attendance" data-id="${record.id}">View</button>
+                            </td>
+                        </tr>
+                    `;
+                });
+                
+                html += '</tbody></table>';
+                container.innerHTML = html;
+
+                // Add event listeners for view buttons
+                document.querySelectorAll('.view-attendance').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        const id = e.target.getAttribute('data-id');
+                        this.openViewModal(id);
+                    });
+                });
+            },
+
+            // Open attendance modal
+            openModal() {
+                const modal = document.getElementById('attendance-modal');
+                const form = document.getElementById('attendance-form');
+                const sectionSelect = document.getElementById('attendance-section');
+                
+                // Populate sections dropdown
+                const sections = SectionManager.getAll();
+                sectionSelect.innerHTML = '<option value="">Select Section</option>';
+                sections.forEach(section => {
+                    sectionSelect.innerHTML += `<option value="${section.name}">${section.name}</option>`;
+                });
+                
+                // Reset form
+                form.reset();
+                document.getElementById('attendance-date').valueAsDate = new Date();
+                
+                modal.style.display = 'flex';
+                
+                // Add event listener for section change
+                sectionSelect.addEventListener('change', (e) => {
+                    this.renderStudentAttendance(e.target.value);
+                });
+            },
+
+            // Render student attendance grid
+            renderStudentAttendance(sectionName) {
+                const container = document.getElementById('attendance-students');
+                const section = SectionManager.getAll().find(s => s.name === sectionName);
+                
+                if (!section) {
+                    container.innerHTML = '';
+                    return;
+                }
+                
+                // Check if we have existing attendance for today
+                const today = new Date().toISOString().split('T')[0];
+                const existingAttendance = this.getBySectionAndDate(sectionName, today);
+                
+                let html = '<div class="attendance-grid">';
+                
+                // Create student list (in a real app, this would come from section data)
+                const students = Array.from({length: section.studentCount}, (_, i) => `Student ${i+1}`);
+                
+                students.forEach(student => {
+                    const isPresent = existingAttendance ? 
+                        existingAttendance.students.find(s => s.name === student)?.present : false;
+                    
+                    html += `
+                        <div class="attendance-item ${isPresent ? 'attendance-present' : 'attendance-absent'}" 
+                             data-student="${student}">
+                            ${student}
+                        </div>
+                    `;
+                });
+                
+                html += '</div>';
+                container.innerHTML = html;
+                
+                // Add click event listeners to toggle attendance
+                container.querySelectorAll('.attendance-item').forEach(item => {
+                    item.addEventListener('click', () => {
+                        item.classList.toggle('attendance-present');
+                        item.classList.toggle('attendance-absent');
+                    });
+                });
+            },
+
+            // Handle form submission
+            handleFormSubmit(e) {
+                e.preventDefault();
+                
+                const section = document.getElementById('attendance-section').value;
+                const date = document.getElementById('attendance-date').value;
+                const studentItems = document.querySelectorAll('#attendance-students .attendance-item');
+                
+                const students = Array.from(studentItems).map(item => {
+                    return {
+                        name: item.getAttribute('data-student'),
+                        present: item.classList.contains('attendance-present')
+                    };
+                });
+                
+                const attendanceData = {
+                    section,
+                    date,
+                    students
+                };
+                
+                this.save(attendanceData);
+                this.renderSummary();
+                this.renderHistory();
+                Dashboard.updateStats();
+                this.closeModal();
+            },
+
+            // Open view modal for attendance record
+            openViewModal(id) {
+                const attendance = this.getAll().find(record => record.id === id);
+                if (!attendance) return;
+                
+                // Create a custom modal for viewing attendance details
+                const modal = document.createElement('div');
+                modal.className = 'modal';
+                modal.style.display = 'flex';
+                
+                const presentCount = attendance.students.filter(s => s.present).length;
+                const absentCount = attendance.students.length - presentCount;
+                
+                modal.innerHTML = `
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h2 class="modal-title">Attendance for ${attendance.section}</h2>
+                            <button class="close-btn">&times;</button>
+                        </div>
+                        <div class="form-group">
+                            <p><strong>Date:</strong> ${new Date(attendance.date).toLocaleDateString()}</p>
+                            <p><strong>Summary:</strong> ${presentCount} present, ${absentCount} absent</p>
+                        </div>
+                        <div class="form-group">
+                            <h3>Student Attendance</h3>
+                            <div>
+                                ${attendance.students.map(student => {
+                                    return `
+                                        <div class="presentation-item ${student.present ? 'attendance-present' : 'attendance-absent'}" 
+                                             style="margin-bottom: 5px; padding: 8px; border-radius: 4px;">
+                                            ${student.name} - ${student.present ? 'Present' : 'Absent'}
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary close-custom-modal">Close</button>
+                        </div>
+                    </div>
+                `;
+                
+                document.body.appendChild(modal);
+                
+                // Add event listeners
+                modal.querySelector('.close-btn').addEventListener('click', () => {
+                    document.body.removeChild(modal);
+                });
+                
+                modal.querySelector('.close-custom-modal').addEventListener('click', () => {
+                    document.body.removeChild(modal);
+                });
+            },
+
+            // Close modal
+            closeModal() {
+                document.getElementById('attendance-modal').style.display = 'none';
+            }
+        };
+
+        // Dashboard Management
+        const Dashboard = {
+            // Update dashboard statistics
+            updateStats() {
+                const sections = SectionManager.getAll();
+                const tasks = TaskManager.getAll();
+                const presentations = PresentationManager.getAll();
+                
+                // Update total sections
+                document.getElementById('total-sections').textContent = sections.length;
+                
+                // Update today's classes (simplified - in a real app, this would check schedule)
+                const today = new Date().getDay();
+                const dayMap = {0: 'Sun', 1: 'Mon', 2: 'Tue', 3: 'Wed', 4: 'Thu', 5: 'Fri', 6: 'Sat'};
+                const todayName = dayMap[today];
+                
+                const todayClasses = sections.filter(section => {
+                    return section.schedule.includes(todayName);
+                }).length;
+                
+                document.getElementById('today-classes').textContent = todayClasses;
+                
+                // Update pending tasks
+                const pendingTasks = tasks.filter(task => !task.completed).length;
+                document.getElementById('pending-tasks').textContent = pendingTasks;
+                
+                // Update upcoming presentations
+                const todayDate = new Date();
+                todayDate.setHours(0, 0, 0, 0);
+                
+                const upcomingPresentations = presentations.filter(presentation => {
+                    const presentationDate = new Date(presentation.date);
+                    return presentationDate >= todayDate;
+                }).length;
+                
+                document.getElementById('upcoming-presentations').textContent = upcomingPresentations;
+                
+                // Update today's classes list
+                this.renderTodayClasses(sections, todayName);
+                
+                // Update upcoming deadlines
+                this.renderUpcomingDeadlines(tasks);
+                
+                // Update recent activity
+                this.renderRecentActivity();
+            },
+            
+            // Render today's classes
+            renderTodayClasses(sections, todayName) {
+                const container = document.getElementById('today-classes-list');
+                
+                const todaySections = sections.filter(section => {
+                    return section.schedule.includes(todayName);
+                });
+                
+                if (todaySections.length === 0) {
+                    container.innerHTML = '<p class="text-center">No classes scheduled for today.</p>';
+                    return;
+                }
+                
+                let html = '<ul style="list-style: none; padding: 0;">';
+                
+                todaySections.forEach(section => {
+                    html += `
+                        <li style="padding: 10px; border-bottom: 1px solid #eee;">
+                            <strong>${section.name}</strong> - ${section.courseTitle}<br>
+                            <small>${section.schedule}</small>
+                        </li>
+                    `;
+                });
+                
+                html += '</ul>';
+                container.innerHTML = html;
+            },
+            
+            // Render upcoming deadlines
+            renderUpcomingDeadlines(tasks) {
+                const container = document.getElementById('upcoming-deadlines');
+                
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                
+                const upcomingTasks = tasks
+                    .filter(task => !task.completed && new Date(task.deadline) >= today)
+                    .sort((a, b) => new Date(a.deadline) - new Date(b.deadline))
+                    .slice(0, 5); // Show only next 5 tasks
+                
+                if (upcomingTasks.length === 0) {
+                    container.innerHTML = '<p class="text-center">No upcoming deadlines.</p>';
+                    return;
+                }
+                
+                let html = '<ul style="list-style: none; padding: 0;">';
+                
+                upcomingTasks.forEach(task => {
+                    const deadline = new Date(task.deadline);
+                    const daysLeft = Math.ceil((deadline - today) / (1000 * 60 * 60 * 24));
+                    
+                    html += `
+                        <li style="padding: 10px; border-bottom: 1px solid #eee;">
+                            <strong>${task.title}</strong> (${task.type})<br>
+                            <small>Due: ${deadline.toLocaleDateString()} (${daysLeft} day${daysLeft !== 1 ? 's' : ''} left)</small>
+                        </li>
+                    `;
+                });
+                
+                html += '</ul>';
+                container.innerHTML = html;
+            },
+            
+            // Render recent activity
+            renderRecentActivity() {
+                const container = document.getElementById('recent-activity');
+                
+                // Get recent items from all categories (simplified)
+                const sections = SectionManager.getAll().slice(-3).reverse();
+                const tasks = TaskManager.getAll().slice(-3).reverse();
+                const presentations = PresentationManager.getAll().slice(-3).reverse();
+                
+                const allActivities = [
+                    ...sections.map(section => ({
+                        type: 'section',
+                        text: `Section "${section.name}" added`,
+                        time: 'Recently'
+                    })),
+                    ...tasks.map(task => ({
+                        type: 'task',
+                        text: `${task.type} "${task.title}" added`,
+                        time: 'Recently'
+                    })),
+                    ...presentations.map(presentation => ({
+                        type: 'presentation',
+                        text: `Presentation "${presentation.title}" scheduled`,
+                        time: 'Recently'
+                    }))
+                ].slice(0, 5); // Show only 5 most recent activities
+                
+                if (allActivities.length === 0) {
+                    container.innerHTML = '<p class="text-center">No recent activity.</p>';
+                    return;
+                }
+                
+                let html = '<ul style="list-style: none; padding: 0;">';
+                
+                allActivities.forEach(activity => {
+                    html += `
+                        <li style="padding: 10px; border-bottom: 1px solid #eee;">
+                            ${activity.text}<br>
+                            <small>${activity.time}</small>
+                        </li>
+                    `;
+                });
+                
+                html += '</ul>';
+                container.innerHTML = html;
+            },
+            
+            // Load quick notes
+            loadQuickNotes() {
+                const quickNotes = Storage.get('quickNotes') || '';
+                document.getElementById('quick-notes').value = quickNotes;
+            },
+            
+            // Save quick notes
+            saveQuickNotes() {
+                const notes = document.getElementById('quick-notes').value;
+                Storage.set('quickNotes', notes);
+                alert('Quick notes saved!');
+            }
+        };
+
+        // Settings Management
+        const SettingsManager = {
+            // Initialize settings
+            init() {
+                this.loadTheme();
+            },
+            
+            // Load theme from storage
+            loadTheme() {
+                const settings = Storage.get('settings') || {};
+                const theme = settings.theme || 'light';
+                
+                document.getElementById('theme-select').value = theme;
+                this.applyTheme(theme);
+            },
+            
+            // Apply theme
+            applyTheme(theme) {
+                if (theme === 'dark') {
+                    document.body.classList.add('dark-mode');
+                    document.getElementById('theme-toggle').innerHTML = '<i>☀️</i>';
+                } else {
+                    document.body.classList.remove('dark-mode');
+                    document.getElementById('theme-toggle').innerHTML = '<i>🌙</i>';
+                }
+            },
+            
+            // Save theme
+            saveTheme(theme) {
+                const settings = Storage.get('settings') || {};
+                settings.theme = theme;
+                Storage.set('settings', settings);
+                this.applyTheme(theme);
+            },
+            
+            // Export data as JSON
+            exportData() {
+                const data = Storage.getData();
+                const dataStr = JSON.stringify(data, null, 2);
+                const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+                
+                const exportFileDefaultName = 'ttsm_data.json';
+                
+                const linkElement = document.createElement('a');
+                linkElement.setAttribute('href', dataUri);
+                linkElement.setAttribute('download', exportFileDefaultName);
+                linkElement.click();
+            },
+            
+            // Clear all data
+            clearAllData() {
+                if (confirm('Are you sure you want to clear all data? This action cannot be undone.')) {
+                    Storage.clearAll();
+                    alert('All data has been cleared. The page will now reload.');
+                    location.reload();
+                }
+            }
+        };
+
+        // Navigation Management
+        const Navigation = {
+            // Initialize navigation
+            init() {
+                this.setupEventListeners();
+                this.showPage('dashboard');
+            },
+            
+            // Setup event listeners for navigation
+            setupEventListeners() {
+                // Navigation items
+                document.querySelectorAll('.nav-item').forEach(item => {
+                    item.addEventListener('click', (e) => {
+                        const page = e.currentTarget.getAttribute('data-page');
+                        this.showPage(page);
+                    });
+                });
+                
+                // Close modal buttons
+                document.querySelectorAll('.close-btn, .close-modal').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        const modal = e.target.closest('.modal');
+                        if (modal) {
+                            modal.style.display = 'none';
+                        }
+                    });
+                });
+                
+                // Theme toggle
+                document.getElementById('theme-toggle').addEventListener('click', () => {
+                    const currentTheme = document.body.classList.contains('dark-mode') ? 'dark' : 'light';
+                    const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+                    SettingsManager.saveTheme(newTheme);
+                });
+                
+                // Theme select
+                document.getElementById('theme-select').addEventListener('change', (e) => {
+                    SettingsManager.saveTheme(e.target.value);
+                });
+            },
+            
+            // Show specific page
+            showPage(pageName) {
+                // Hide all pages
+                document.querySelectorAll('.page').forEach(page => {
+                    page.classList.add('hidden');
+                });
+                
+                // Show selected page
+                document.getElementById(`${pageName}-page`).classList.remove('hidden');
+                
+                // Update active nav item
+                document.querySelectorAll('.nav-item').forEach(item => {
+                    item.classList.remove('active');
+                });
+                
+                document.querySelector(`.nav-item[data-page="${pageName}"]`).classList.add('active');
+                
+                // Refresh page content
+                this.refreshPage(pageName);
+            },
+            
+            // Refresh page content
+            refreshPage(pageName) {
+                switch(pageName) {
+                    case 'dashboard':
+                        Dashboard.updateStats();
+                        Dashboard.loadQuickNotes();
+                        break;
+                    case 'sections':
+                        SectionManager.renderSections();
+                        break;
+                    case 'attendance':
+                        AttendanceManager.renderSummary();
+                        AttendanceManager.renderHistory();
+                        break;
+                    case 'tasks':
+                        TaskManager.renderTasks();
+                        break;
+                    case 'presentations':
+                        PresentationManager.renderPresentations();
+                        break;
+                }
+            }
+        };
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize storage
+            Storage.init();
+            
+            // Initialize navigation
+            Navigation.init();
+            
+            // Initialize settings
+            SettingsManager.init();
+            
+            // Setup event listeners for buttons
+            document.getElementById('add-section-btn').addEventListener('click', () => {
+                SectionManager.openModal('add');
+            });
+            
+            document.getElementById('add-task-btn').addEventListener('click', () => {
+                TaskManager.openModal('add');
+            });
+            
+            document.getElementById('add-presentation-btn').addEventListener('click', () => {
+                PresentationManager.openModal('add');
+            });
+            
+            document.getElementById('mark-attendance-btn').addEventListener('click', () => {
+                AttendanceManager.openModal();
+            });
+            
+            document.getElementById('save-quick-notes').addEventListener('click', () => {
+                Dashboard.saveQuickNotes();
+            });
+            
+            document.getElementById('export-data-btn').addEventListener('click', () => {
+                SettingsManager.exportData();
+            });
+            
+            document.getElementById('clear-data-btn').addEventListener('click', () => {
+                SettingsManager.clearAllData();
+            });
+            
+            document.getElementById('task-filter').addEventListener('change', (e) => {
+                TaskManager.renderTasks(e.target.value);
+            });
+            
+            // Form submissions
+            document.getElementById('section-form').addEventListener('submit', (e) => {
+                SectionManager.handleFormSubmit(e);
+            });
+            
+            document.getElementById('task-form').addEventListener('submit', (e) => {
+                TaskManager.handleFormSubmit(e);
+            });
+            
+            document.getElementById('presentation-form').addEventListener('submit', (e) => {
+                PresentationManager.handleFormSubmit(e);
+            });
+            
+            document.getElementById('attendance-form').addEventListener('submit', (e) => {
+                AttendanceManager.handleFormSubmit(e);
+            });
+            
+            // Close modal when clicking outside
+            window.addEventListener('click', (e) => {
+                if (e.target.classList.contains('modal')) {
+                    e.target.style.display = 'none';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
